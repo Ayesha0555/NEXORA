@@ -107,6 +107,7 @@ export async function fetchMyActiveAlert(userId: string): Promise<Alert | null> 
     .eq('status', 'active')
     .maybeSingle();
   return (data as Alert) ?? null;
+<<<<<<< HEAD
 }
 
 // Put one responder into one slot (1 = primary, 2 = secondary) without touching the other slot.
@@ -116,3 +117,6 @@ export async function setContactSlot(userId: string, responderId: string, priori
   const ins = await supabase.from('contacts').insert({ user_id: userId, responder_id: responderId, priority });
   if (ins.error) throw ins.error;
 }
+=======
+}
+>>>>>>> 9c2b712be48dbeec0ea34cc86f08d868d900b260

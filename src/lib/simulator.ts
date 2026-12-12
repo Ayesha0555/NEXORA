@@ -131,9 +131,12 @@ export function startResponderSimulator(
   }, interval);
 
   return { stop: () => stop('stopped by app') };
+<<<<<<< HEAD
 }
 export function pathForUser(userId: string): LatLng[] {
   const n = [...userId].reduce((a, c) => a + c.charCodeAt(0), 0) % 3;
   const off = n * 0.0005; // users end up about 0–150 m apart, still inside the 200 m grouping radius
   return USER_PATH.map((p) => ({ lat: p.lat + off, lng: p.lng + off }));
+=======
+>>>>>>> 9c2b712be48dbeec0ea34cc86f08d868d900b260
 }
