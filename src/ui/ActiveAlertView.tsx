@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Modal, Text, View } from 'react-native';
 import { Alert as AlertRow, listResponders, resolveSOS, stopSharing } from '@/lib/api';
 import { useCountdown, useIncident, useLocations, useResponderStatus } from '@/lib/hooks';
-import { startUserSimulator } from '@/lib/simulator';
+import { pathForUser, startUserSimulator } from '@/lib/simulator';
 import { buildSmsFallback } from '@/lib/timers';
 import { formatDistance } from '@/lib/geo';
 import { mmss } from '@/lib/extra';
@@ -36,7 +36,7 @@ export function ActiveAlertView({
 
   // simulated GPS + battery drain; stops by itself when the server refuses (alert ended)
   useEffect(() => {
-    const h = startUserSimulator(alert.id, { loop: true, startBattery: alert.battery ?? 90 });
+  const h = startUserSimulator(alert.id, { path: pathForUser(alert.user_id), loop: true, startBattery: alert.battery ?? 90 });;
     return () => h.stop();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [alert.id]);

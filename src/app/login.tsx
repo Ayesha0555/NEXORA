@@ -52,8 +52,8 @@ export default function Login() {
         <View style={{ width: 84, height: 84, borderRadius: 42, backgroundColor: C.red, alignItems: 'center', justifyContent: 'center', marginBottom: 12 }}>
           <Text style={{ color: '#fff', fontWeight: '900', fontSize: 28 }}>SOS</Text>
         </View>
-        <Text style={{ color: C.text, fontSize: 28, fontWeight: '800' }}>Trusted Responder</Text>
-        <Text style={{ color: C.muted, marginTop: 4 }}>Personal emergency alerts that escalate</Text>
+     <Text style={{ color: C.text, fontSize: 32, fontWeight: '800', letterSpacing: 1 }}>Abhaya</Text>
+<Text style={{ color: C.muted, marginTop: 4 }}>Personal emergency SOS & trusted responder app</Text>
       </View>
 
       <Label>Sign in</Label>

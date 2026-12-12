@@ -3,7 +3,7 @@ import { Modal, Pressable, Text, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { getContacts, getEscalationTimeout, listResponders, triggerSOS } from '@/lib/api';
 import { useMyActiveAlert } from '@/lib/hooks';
-import { USER_PATH } from '@/lib/simulator';
+import { pathForUser } from '@/lib/simulator';
 import { startJourneyTimer, startSOSCountdown } from '@/lib/timers';
 import { mmss } from '@/lib/extra';
 import { useSession } from '@/lib/session';
@@ -60,19 +60,25 @@ export default function UserHome() {
     []
   );
 
-  const fire = async () => {
-    if (firing.current) return;
-    firing.current = true;
-    try {
-      const start = USER_PATH[0];
-      await triggerSOS(start.lat, start.lng, 90);
-      await reload();
-    } catch (e: any) {
-      setError(e.message);
-    } finally {
-      firing.current = false;
-    }
-  };
+const fire = async () => {
+  if (firing.current) return;
+  firing.current = true;
+  try {
+    const start = pathForUser(profile!.id)[0];
+    await triggerSOS(start.lat, start.lng, 90);
+
+    // add these 3 lines here
+    journeyRef.current?.confirmArrival();
+    journeyRef.current = null;
+    setJourneyLeft(null);
+
+    await reload();
+  } catch (e: any) {
+    setError(e.message);
+  } finally {
+    firing.current = false;
+  }
+};
 
   const begin = () => {
     if (cancelRef.current || firing.current) return;
@@ -92,17 +98,16 @@ export default function UserHome() {
     setNotice('SOS cancelled. Nothing was sent.');
   };
 
-  const startJourney = (minutes: number) => {
-    setNotice(null);
-    journeyRef.current = startJourneyTimer(minutes, setJourneyLeft, () => {
-      journeyRef.current = null;
-      setJourneyLeft(null);
-      setNotice('Check-in missed. Sending SOS.');
-      begin();
-    });
-    setJourneyLeft(Math.round(minutes * 60));
-  };
-
+const startJourney = (minutes: number) => {
+  setNotice(null);
+  journeyRef.current = startJourneyTimer(minutes, setJourneyLeft, () => {
+    journeyRef.current = null;
+    setJourneyLeft(null);
+    begin();
+    setNotice('Check-in missed. Sending SOS.');
+  });
+  setJourneyLeft(Math.round(minutes * 60));
+};
   const arrived = () => {
     journeyRef.current?.confirmArrival();
     journeyRef.current = null;
@@ -115,7 +120,7 @@ export default function UserHome() {
   return (
     <Screen>
       <Header
-        title={alert ? 'SOS active' : `Hi ${profile?.name ?? ''}`}
+      title={alert ? 'SOS active' : `Abhaya · Hi ${profile?.name ?? ''}`}
         subtitle={alert ? 'Your trusted contacts can see you live' : 'You are not sharing your location'}
         right={<Btn small kind="ghost" title="Sign out" onPress={logout} />}
       />

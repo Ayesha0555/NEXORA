@@ -37,7 +37,7 @@ export default function ResponderHome() {
   return (
     <Screen>
       <Header
-        title="Responder"
+        title="Abhaya Responder"
         subtitle={`Signed in as ${profile?.name ?? ''}`}
         right={<Btn small kind="ghost" title="Sign out" onPress={logout} />}
       />
