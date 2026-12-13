@@ -10,11 +10,7 @@ function listen(
   onChange: (payload: any) => void
 ) {
   const ch = supabase
-<<<<<<< HEAD
     .channel(`${name}-${Math.random().toString(36).slice(2, 8)}`)
-=======
-    .channel(name)
->>>>>>> 9c2b712be48dbeec0ea34cc86f08d868d900b260
     .on('postgres_changes', { event: '*', schema: 'public', table, ...(filter ? { filter } : {}) }, onChange)
     .subscribe();
   return () => {

@@ -1,3 +1,5 @@
+import type { Alert as AlertRow } from '@/lib/api';
+import { router } from 'expo-router';
 import React from 'react';
 import {
   ActivityIndicator,
@@ -11,8 +13,6 @@ import {
   ViewStyle,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { router } from 'expo-router';
-import type { Alert as AlertRow } from '@/lib/api';
 
 export const C = {
   bg: '#0A0E17',
@@ -212,7 +212,7 @@ export const RS_META: Record<string, { label: string; color: string }> = {
 export function alertState(a: Pick<AlertRow, 'status' | 'escalation_level' | 'acknowledged_at'>) {
   if (a.status === 'resolved') return { label: 'RESOLVED', color: C.green };
   if (a.status === 'stopped') return { label: 'SHARING STOPPED', color: C.muted };
-  if (a.escalation_level === 2) return { label: 'ESCALATED', color: C.red };
+  if (a.escalation_level === 3) return { label: 'POLICE ALERTED', color: C.red };
   if (a.acknowledged_at) return { label: 'ACKNOWLEDGED', color: C.blue };
   return { label: 'ACTIVE', color: C.red };
 }

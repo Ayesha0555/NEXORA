@@ -1,15 +1,16 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Text, View } from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
-import { acknowledgeAlert, resolveSOS, setEnRoute } from '@/lib/api';
-import { useAlert, useLocations, useResponderStatus } from '@/lib/hooks';
-import { RESPONDER_START, startResponderSimulator } from '@/lib/simulator';
-import { formatDistance, LatLng } from '@/lib/geo';
+import { markOpenedLocal } from '@/lib/alarm';
+import { acknowledgeAlert, markAlertOpened, resolveSOS, setEnRoute } from '@/lib/api';
 import { ago, useNow } from '@/lib/extra';
-import { supabase } from '@/lib/supabase';
+import { formatDistance, LatLng } from '@/lib/geo';
+import { useAlert, useLocations, useResponderStatus } from '@/lib/hooks';
 import { useSession } from '@/lib/session';
-import { Badge, BatteryPill, Btn, Card, C, ConfirmDialog, ErrorText, Header, Label, RS_META, Screen, Splash, alertState } from '@/ui/kit';
+import { RESPONDER_START, startResponderSimulator } from '@/lib/simulator';
+import { supabase } from '@/lib/supabase';
+import { alertState, Badge, BatteryPill, Btn, C, Card, ConfirmDialog, ErrorText, Header, Label, RS_META, Screen, Splash } from '@/ui/kit';
 import { LiveMap, MapMarker } from '@/ui/LiveMap';
+import { useLocalSearchParams } from 'expo-router';
+import { useEffect, useRef, useState } from 'react';
+import { Text, View } from 'react-native';
 
 export default function AlertDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -54,6 +55,12 @@ function Body({ id }: { id: string }) {
   const rs = useResponderStatus(id);
   const points = useLocations(id);
   const now = useNow(1000);
+
+  // opening the alert stops the repeating notification
+  useEffect(() => {
+    markOpenedLocal(id);
+    markAlertOpened(id).catch(() => {});
+  }, [id]);
 
   const [ownerName, setOwnerName] = useState('…');
   const [priority, setPriority] = useState<number | null>(null);

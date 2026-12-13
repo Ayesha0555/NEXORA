@@ -1,20 +1,12 @@
 {
   "expo": {
-<<<<<<< HEAD
    "name": "Abhaya",
-=======
-    "name": "sos-app",
->>>>>>> 9c2b712be48dbeec0ea34cc86f08d868d900b260
     "slug": "sos-app",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "sosapp",
-<<<<<<< HEAD
     "userInterfaceStyle": "dark",
-=======
-    "userInterfaceStyle": "automatic",
->>>>>>> 9c2b712be48dbeec0ea34cc86f08d868d900b260
     "ios": {
       "icon": "./assets/expo.icon"
     },

@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
-import { acknowledgeAlert } from '@/lib/api';
+import { acknowledgeAlert, markAlertOpened } from '@/lib/api';
 import { useIncomingAlerts } from '@/lib/hooks';
 import { useMyStatuses, useNow } from '@/lib/extra';
 import { useSession } from '@/lib/session';
@@ -20,6 +20,10 @@ export default function IncidentScreen() {
   const mine = useMyStatuses(group.map((a) => a.id), profile?.id);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  const groupKey = group.map((a) => a.id).join(',');
+  useEffect(() => {
+    groupKey.split(',').filter(Boolean).forEach((aid) => markAlertOpened(aid).catch(() => {}));
+  }, [groupKey]);
 
   const active = group.filter((a) => a.status === 'active');
   // representative location = centre of the alerts THIS responder is allowed to see

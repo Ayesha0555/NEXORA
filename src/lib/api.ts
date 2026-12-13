@@ -6,7 +6,9 @@ export type Alert = {
   status: 'active' | 'resolved' | 'stopped';
   triggered_at: string;
   ack_deadline: string;
-  escalation_level: 1 | 2;
+  escalation_level: 1 | 2 | 3;
+  escalated_at: string | null;
+  police_responder_id: string | null;
   acknowledged_at: string | null;
   incident_id: string | null;
   last_lat: number;
@@ -25,6 +27,7 @@ export type ResponderStatus = {
   distance_m: number | null;
   eta_min: number | null;
   updated_at: string;
+  opened_at: string | null;
 };
 
 export type Incident = {
@@ -98,6 +101,15 @@ export async function getEscalationTimeout(): Promise<number> {
   return data?.escalation_timeout_seconds ?? 30;
 }
 
+export async function getPoliceTimeout(): Promise<number> {
+  const { data } = await supabase
+    .from('settings')
+    .select('police_timeout_seconds')
+    .eq('id', 1)
+    .single();
+  return data?.police_timeout_seconds ?? 30;
+}
+
 // ---- reads used by hooks ----
 export async function fetchMyActiveAlert(userId: string): Promise<Alert | null> {
   const { data } = await supabase
@@ -107,7 +119,6 @@ export async function fetchMyActiveAlert(userId: string): Promise<Alert | null> 
     .eq('status', 'active')
     .maybeSingle();
   return (data as Alert) ?? null;
-<<<<<<< HEAD
 }
 
 // Put one responder into one slot (1 = primary, 2 = secondary) without touching the other slot.
@@ -117,6 +128,25 @@ export async function setContactSlot(userId: string, responderId: string, priori
   const ins = await supabase.from('contacts').insert({ user_id: userId, responder_id: responderId, priority });
   if (ins.error) throw ins.error;
 }
-=======
+
+// Real (non-demo) responders for real users; demo responders only for demo users. Police stations are excluded.
+export async function listPickableResponders(demo: boolean) {
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('id,name,email')
+    .eq('role', 'responder')
+    .eq('is_police', false)
+    .eq('is_demo', demo)
+    .order('created_at', { ascending: true });
+  if (error) throw error;
+  return data as { id: string; name: string; email: string | null }[];
 }
->>>>>>> 9c2b712be48dbeec0ea34cc86f08d868d900b260
+
+// Responder opened the alert -> the repeating notification stops.
+export const markAlertOpened = (alertId: string) => rpc('mark_alert_opened', { p_alert: alertId });
+
+// ---- police escalation ----
+export const escalateToPolice = (alertId: string) => rpc<string>('escalate_to_police', { p_alert: alertId });
+
+// manual "Notify police" button
+export const notifyPoliceNow = (alertId: string) => rpc<string>('notify_police_now', { p_alert: alertId });
